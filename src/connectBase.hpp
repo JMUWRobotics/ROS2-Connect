@@ -150,8 +150,10 @@ class ConnectBase : public rclcpp::Node {
 
         this->declare_parameter<std::string>("authentication/plugin", "");
         this->declare_parameter<std::string>("authentication/endpoint", "/");
+        this->declare_parameter<std::string>("authentication/validation/endpoint", "/");
         this->declare_parameter<bool>("authentication/omit", false);
         this->declare_parameter<int>("authentication/timeout", 10);
+        this->declare_parameter<int>("authentication/validation/interval", 10);
 
         this->declare_parameter<bool>("fragmentation/enable", true);
         this->declare_parameter<int>("fragmentation/size", 4096);  // default value according to boost beast documentation
@@ -190,8 +192,10 @@ class ConnectBase : public rclcpp::Node {
 
         this->get_parameter("authentication/plugin", GlobalConfig::authenticationPlugin);
         this->get_parameter("authentication/endpoint", GlobalConfig::authenticationEndpoint);
+        this->get_parameter("authentication/validation/endpoint", GlobalConfig::authenticationValidationEndpoint);
         this->get_parameter("authentication/omit", GlobalConfig::authenticationOmit);
         this->get_parameter("authentication/timeout", GlobalConfig::authenticationTimeout);
+        this->get_parameter("authentication/validation/interval", GlobalConfig::authenticationValidationInterval);
 
         this->get_parameter("fragmentation/enable", GlobalConfig::fragmentation);
         this->get_parameter("fragmentation/size", GlobalConfig::fragmentationSize);
@@ -1047,6 +1051,11 @@ class ConnectBase : public rclcpp::Node {
             if (GlobalConfig::authenticationTimeout <= 0) {
                 RCLCPP_FATAL(this->get_logger(), "Value for authentication/timeout cannot be lower than 1");
                 rclcpp::shutdown(nullptr, "Value for authentication/timeout cannot be lower than 1");
+                return false;
+            }
+            else if (GlobalConfig::authenticationValidationInterval <= 0) {
+                RCLCPP_FATAL(this->get_logger(), "Value for authentication/validation/interval cannot be lower than 1");
+                rclcpp::shutdown(nullptr, "Value for authentication/validation/interval cannot be lower than 1");
                 return false;
             }
 

@@ -18,13 +18,16 @@
 
     # the dynamically loaded plugin which implements the authentication scheme
     authentication/plugin: ''
-    # the authentication server endpoint to perform a user_key / authentication check against
+   # the authentication server endpoint to perform a user_key / authentication check against
     authentication/endpoint: '/'
+    authentication/validation/endpoint: '/'
     # if the authentication check should be omitted
     authentication/omit: true
-    # timeout after which the 'server' closes the connection if no
+    # timeout (in seconds) after which the 'server' closes the connection if no
     # user_key was send by the 'client'
     authentication/timeout: 10
+    # interval (in seconds) in which an initially validated authentication is re-validated
+    authentication/validation/interval: 10
 
     # create a pre-defined ClockSubscriber which sends the ros-time over topic /clock
     # this will allow ROS2 time synchronization between the 'server' and 'client'

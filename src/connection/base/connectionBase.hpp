@@ -7,7 +7,7 @@
 #ifndef CONNECTIONBASE_HPP_
 #define CONNECTIONBASE_HPP_
 
-#include "common/thread.hpp"
+#include "connect/thread.hpp"
 
 #include <cstdint>
 #include <string>

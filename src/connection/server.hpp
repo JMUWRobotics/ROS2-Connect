@@ -7,7 +7,7 @@
 #ifndef SERVER_HPP_
 #define SERVER_HPP_
 
-#include "common/thread.hpp"
+#include "connect/thread.hpp"
 #include "connect/logger.hpp"
 #include "connectionManager.hpp"
 

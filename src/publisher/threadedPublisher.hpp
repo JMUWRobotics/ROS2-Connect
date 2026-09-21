@@ -8,7 +8,7 @@
 #define THREADEDPUBLISHER_HPP
 
 #include "publisherBase.hpp"
-#include "common/thread.hpp"
+#include "connect/thread.hpp"
 #include "connection/base/connectionBase.hpp"
 
 #include <queue>

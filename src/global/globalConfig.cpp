@@ -22,8 +22,10 @@ bool GlobalConfig::authenticationSsl = false;
 
 std::string GlobalConfig::authenticationPlugin = "";
 std::string GlobalConfig::authenticationEndpoint = "";
+std::string GlobalConfig::authenticationValidationEndpoint = "";
 bool GlobalConfig::authenticationOmit = false;
 uint16_t GlobalConfig::authenticationTimeout = 10;
+uint16_t GlobalConfig::authenticationValidationInterval = 10;
 
 bool GlobalConfig::fragmentation = true;
 size_t GlobalConfig::fragmentationSize = 4096; // default value according to boost beast documentation

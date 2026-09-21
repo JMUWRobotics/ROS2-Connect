@@ -7,7 +7,7 @@
 #ifndef SERVICEACTION_MANAGER_HPP
 #define SERVICEACTION_MANAGER_HPP
 
-#include "common/thread.hpp"
+#include "connect/thread.hpp"
 #include "connection/base/connectionBase.hpp"
 #include "connect/messageBase.hpp"
 #include "connect/logger.hpp"

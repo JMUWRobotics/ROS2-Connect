@@ -39,8 +39,10 @@ class GlobalConfig {
 
     static std::string authenticationPlugin;
     static std::string authenticationEndpoint;
+    static std::string authenticationValidationEndpoint;
     static bool authenticationOmit;
     static uint16_t authenticationTimeout;
+    static uint16_t authenticationValidationInterval;
 
     static bool fragmentation;
     static size_t fragmentationSize;

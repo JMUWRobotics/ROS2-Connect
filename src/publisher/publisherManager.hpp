@@ -11,7 +11,7 @@
 
 #include "connect/logger.hpp"
 #include "connect/messageBase.hpp"
-#include "common/thread.hpp"
+#include "connect/thread.hpp"
 #include "connection/base/connectionBase.hpp"
 
 #include <map>

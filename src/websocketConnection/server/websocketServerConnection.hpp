@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Chair of Robotics (Computer Science XVII) @ Julius–Maximilians–University
-// 
+//
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -7,25 +7,23 @@
 #ifndef WEBSOCKETCONNECTIONBASE_HPP_
 #define WEBSOCKETCONNECTIONBASE_HPP_
 
-#include "websocketConnection/base/websocketConnectionBase.hpp"
-#include "connection/connectionManager.hpp"
-#include "connect/authentication.hpp"
-
-#include <string>
-#include <memory>
-#include <regex>
-
+#include <boost/asio/deadline_timer.hpp>
 #include <boost/asio/ip/tcp.hpp>
 #include <boost/beast/websocket.hpp>
-#include <boost/asio/deadline_timer.hpp>
-
+#include <memory>
 #include <pluginlib/class_loader.hpp>
+#include <regex>
+#include <string>
+
+#include "connect/authentication.hpp"
+#include "connection/connectionManager.hpp"
+#include "websocketConnection/base/websocketConnectionBase.hpp"
 
 // this regex matches any ip inside of a string
 #define IP_REGEX R"(\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b)"
 
 class WebsocketServerConnection final : public WebsocketConnectionBase<boost::asio::ip::tcp::socket> {
-public:
+   public:
     /**
      * Constructs a new websocket server connection.
      * The io_context should be a newly created io_context so this connection can run in an own thread.
@@ -40,13 +38,20 @@ public:
 
     ~WebsocketServerConnection() override;
 
-protected:
+   protected:
     /**
      * Run method of underlying thread.
      * This performs the websocket connection upgrade (handshake) and spins the io_context
      * to perform the sending and receiving.
      */
     void run() override;
+
+    /**
+     * Called right after the underlying thread is stopped by setting the stopping flag to true.
+     *
+     * This can be used to clean up some stuff and stop other threads, services, etc.
+     */
+    void onStopThread() override;
 
     /**
      * Callback method which is called after
@@ -64,7 +69,7 @@ protected:
      */
     void processMessage(std::unique_ptr<MessageBase> message) override;
 
-private:
+   private:
     boost::beast::http::message<true, boost::beast::http::basic_string_body<char> > websocketHandshakeRequest{};
 
     boost::asio::steady_timer authenticationCheckTimer{*ioc};

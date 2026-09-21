@@ -78,11 +78,11 @@ add_executable(
         include/connect/messageBase.hpp
         include/connect/serviceActionHandle.hpp
         include/connect/serviceActionMessage.hpp
+        include/connect/thread.hpp
         include/connect/types.hpp
         src/common/logger.cpp
         src/common/enumParser.hpp
         src/common/thread.cpp
-        src/common/thread.hpp
         src/connection/base/connectionBase.cpp
         src/connection/base/connectionBase.hpp
         src/connection/connectionManager.hpp
@@ -149,11 +149,11 @@ add_executable(
         include/connect/messageBase.hpp
         include/connect/serviceActionHandle.hpp
         include/connect/serviceActionMessage.hpp
+        include/connect/thread.hpp
         include/connect/types.hpp
         src/common/logger.cpp
         src/common/enumParser.hpp
         src/common/thread.cpp
-        src/common/thread.hpp
         src/connection/client.cpp
         src/connection/client.hpp
         src/connection/base/connectionBase.cpp

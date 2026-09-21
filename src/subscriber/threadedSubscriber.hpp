@@ -8,7 +8,7 @@
 #define THREADEDSUBSCRIBER_HPP
 
 #include "subscriberBase.hpp"
-#include "common/thread.hpp"
+#include "connect/thread.hpp"
 #include "connect/messageBase.hpp"
 
 #include <queue>

@@ -7,7 +7,7 @@
 #ifndef CLOCK_HPP
 #define CLOCK_HPP
 
-#include "common/thread.hpp"
+#include "connect/thread.hpp"
 #include "connect/logger.hpp"
 #include "connection/base/connectionBase.hpp"
 

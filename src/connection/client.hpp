@@ -7,7 +7,7 @@
 #ifndef CLIENT_HPP
 #define CLIENT_HPP
 
-#include "common/thread.hpp"
+#include "connect/thread.hpp"
 #include "connect/logger.hpp"
 #include "connectionManager.hpp"
 

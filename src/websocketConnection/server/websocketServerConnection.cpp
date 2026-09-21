@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Chair of Robotics (Computer Science XVII) @ Julius–Maximilians–University
-// 
+//
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
@@ -45,6 +45,15 @@ WebsocketServerConnection::~WebsocketServerConnection() {
     if (this->authentication != nullptr) {
         this->authentication.reset();
         this->authentication = nullptr;
+    }
+}
+
+void WebsocketServerConnection::onStopThread() {
+    WebsocketConnectionBase::onStopThread();
+
+    if (this->authentication != nullptr) {
+        this->authentication->stopThread();
+        this->authentication->joinThread();
     }
 }
 
@@ -111,6 +120,16 @@ void WebsocketServerConnection::run() {
                                                                                                                                // we do not call onAuthorized at this point
                                                                                                                                // but call it either in onConnect OR after
                                                                                                                                // an authentication information was determined
+                                                                                                                               // however, we do initialize the authentication implementation if it was loaded
+                                                                                                                               if (this->authentication != nullptr) {
+                                                                                                                                   std::function<void()> callback = [weak = this->weak_from_this(), connectionManager = &this->connectionManager, logger = &this->logger]() {
+                                                                                                                                       if (const std::shared_ptr<ConnectionBase> self = weak.lock()) {
+                                                                                                                                           RCLCPP_INFO(logger->get(), "Authentication ended. Closing the connection");
+                                                                                                                                           connectionManager->stopConnection(self, boost::beast::websocket::close_code::going_away, "Authentication ended");
+                                                                                                                                       }
+                                                                                                                                   };
+                                                                                                                                   this->authentication->init(GlobalConfig::authenticationValidationEndpoint, GlobalConfig::authenticationHost, GlobalConfig::authenticationPort, GlobalConfig::authenticationSsl, GlobalConfig::authenticationValidationInterval, this->remoteEndpoint, std::move(callback));
+                                                                                                                               }
 
                                                                                                                                // begin to call async read
                                                                                                                                this->asyncRead();
@@ -182,12 +201,23 @@ void WebsocketServerConnection::validateUserKeyForAuthentication(const std::stri
         GlobalConfig::nodeDomainId);
 
     // the request did not resolve to an authentication information -> close to connection
-    if (!this->authentication->isValid()) {
+    if (!this->authentication->hasUser()) {
         RCLCPP_WARN(this->logger.get(), "No valid user key received. Closing the connection");
         this->connectionManager.stopConnection(this->shared_from_this(), boost::beast::websocket::close_code::going_away, "No valid authentication");
     }
     // the request did resolve to an authentication information -> connection is authorized
     else {
+        // stop the timer to ensure the client sends its user key after a certain time
+        // since the connection is authorized we don't need to do an additional check since this check runs in the same ioc than the sending / receiving queues
+        this->authenticationCheckTimer.cancel();
+
+        // start the authentication re-validation thread
+        if (!this->authentication->startThread("AUTH")) {
+            RCLCPP_ERROR(this->logger.get(), "Could not start authentication thread. Closing the connection");
+            this->connectionManager.stopConnection(this->shared_from_this(), boost::beast::websocket::close_code::internal_error, "Could not start authentication thread");
+            return;
+        }
+
         // now the connection is authorized
         this->onAuthorized();
 
@@ -220,7 +250,7 @@ void WebsocketServerConnection::authenticationEndCallback() {
 }
 
 void WebsocketServerConnection::validAuthenticationCheckCallback() {
-    if (!this->authentication->isValid()) {
+    if (!this->authentication->hasUser()) {
         RCLCPP_WARN(this->logger.get(), "No valid user key received after %ds. Closing the connection", GlobalConfig::authenticationTimeout);
         this->connectionManager.stopConnection(this->shared_from_this(), boost::beast::websocket::close_code::going_away, "No valid authentication");
     }

@@ -11,7 +11,7 @@
 #include "clockSubscriber.hpp"
 #include "connect/messageBase.hpp"
 #include "connect/logger.hpp"
-#include "common/thread.hpp"
+#include "connect/thread.hpp"
 #include "connect/types.hpp"
 #include "connection/base/connectionBase.hpp"
 
