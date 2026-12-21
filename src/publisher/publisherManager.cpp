@@ -1,15 +1,17 @@
 // Copyright (c) 2026 Chair of Robotics (Computer Science XVII) @ Julius–Maximilians–University
-// 
+//
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 #include "publisherManager.hpp"
-#include "threadedPublisher.hpp"
-#include "sharedPublisher.hpp"
 
-#include "global/globalConfig.hpp"
+#include <thread>
+
 #include "connect/types.hpp"
+#include "global/globalConfig.hpp"
+#include "sharedPublisher.hpp"
+#include "threadedPublisher.hpp"
 
 PublisherManager::PublisherManager(ConnectionBase &connection) : logger("publisher-manager"), connection(connection), hasSharedPublisher(false) {
 }
@@ -22,7 +24,7 @@ PublisherManager::~PublisherManager() {
 void PublisherManager::init(const rclcpp::Node::SharedPtr &node) {
     if (!this->connection.getRemoteEndpoint().empty()) this->logger.setName("publisher-manager", this->connection.getRemoteEndpoint());
 
-    for (Topic_t &topic: GlobalConfig::publisher) {
+    for (Topic_t &topic : GlobalConfig::publisher) {
         // create the publisher for the topic
         std::unique_ptr<PublisherBase> publisher;
         if (topic.useOwnThread) publisher = std::make_unique<ThreadedPublisher>(topic, node, this->connection);
@@ -44,7 +46,7 @@ void PublisherManager::publish(std::unique_ptr<MessageBase> message) {
 
 bool PublisherManager::onBeforeStartThread() {
     // start every threaded publisher
-    for (const std::pair<const uint8_t, std::unique_ptr<PublisherBase> > &pair: this->publishers) {
+    for (const std::pair<const uint8_t, std::unique_ptr<PublisherBase> > &pair : this->publishers) {
         if (ThreadedPublisher *threaded = dynamic_cast<ThreadedPublisher *>(pair.second.get())) {
             threaded->startThread("TDPUBR");
         }
@@ -113,13 +115,13 @@ void PublisherManager::subscriptionMonitorRun() const {
     while (!this->stopping) {
         // check for every shared publisher if it has a change in its subscriber count
         // if so, this also directly notifies the connection
-        for (const std::pair<const uint8_t, std::unique_ptr<PublisherBase> > &pair: this->publishers) {
+        for (const std::pair<const uint8_t, std::unique_ptr<PublisherBase> > &pair : this->publishers) {
             if (SharedPublisher *shared = dynamic_cast<SharedPublisher *>(pair.second.get())) {
                 if (!this->stopping) shared->testForSubscriber();
                 else break;
             }
         }
         // now sleep for 100ms and repeat
-        if (!this->stopping) usleep(100000);
+        if (!this->stopping) std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
 }
